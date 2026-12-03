@@ -170,14 +170,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---------- conversor ----------
-    fun setFrom(code: String) {
+    fun chooseFrom(code: String) {
         if (code == to) { swap(); return }
         from = code; prefs.from = code
         live = null
         viewModelScope.launch { updateLive() }
     }
 
-    fun setTo(code: String) {
+    fun chooseTo(code: String) {
         if (code == from) { swap(); return }
         to = code; prefs.to = code
         live = null
@@ -314,15 +314,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ---------- ajustes ----------
-    fun setTheme(v: ThemeMode) { theme = v; prefs.theme = v }
-    fun setInk(v: Ink) { ink = v; prefs.ink = v }
-    fun setNumberStyle(v: NumberStyle) { numberStyle = v; prefs.numberStyle = v }
-    fun setDecimals(v: Int) { decimals = v; prefs.decimals = v }
-    fun setClock12(v: Boolean) { clock12 = v; prefs.clock12 = v }
-    fun setWifiOnly(v: Boolean) { wifiOnly = v; prefs.wifiOnly = v }
-    fun setGridPicker(v: Boolean) { gridPicker = v; prefs.gridPicker = v }
-    fun setAutoCheckUpdates(v: Boolean) { autoCheckUpdates = v; prefs.autoCheckUpdates = v }
-    fun setUpdateFreq(v: UpdateFreq) { updateFreq = v; prefs.updateFreq = v; onForeground() }
+    fun chooseTheme(v: ThemeMode) { theme = v; prefs.theme = v }
+    fun chooseInk(v: Ink) { ink = v; prefs.ink = v }
+    fun chooseNumberStyle(v: NumberStyle) { numberStyle = v; prefs.numberStyle = v }
+    fun chooseDecimals(v: Int) { decimals = v; prefs.decimals = v }
+    fun chooseClock12(v: Boolean) { clock12 = v; prefs.clock12 = v }
+    fun chooseWifiOnly(v: Boolean) { wifiOnly = v; prefs.wifiOnly = v }
+    fun chooseGridPicker(v: Boolean) { gridPicker = v; prefs.gridPicker = v }
+    fun chooseAutoCheckUpdates(v: Boolean) { autoCheckUpdates = v; prefs.autoCheckUpdates = v }
+    fun chooseUpdateFreq(v: UpdateFreq) { updateFreq = v; prefs.updateFreq = v; onForeground() }
 
     fun hintVisible(id: String) = !prefs.hintSeen(id)
     fun dismissHint(id: String) = prefs.setHintSeen(id)

@@ -132,8 +132,8 @@ fun ConverterScreen(vm: MainViewModel) {
             },
             onPick = { code ->
                 when (target) {
-                    PickTarget.FROM -> { vm.setFrom(code); pick = null }
-                    PickTarget.TO -> { vm.setTo(code); pick = null }
+                    PickTarget.FROM -> { vm.chooseFrom(code); pick = null }
+                    PickTarget.TO -> { vm.chooseTo(code); pick = null }
                     PickTarget.FAVORITES -> vm.toggleFavorite(code)
                 }
             },
@@ -382,10 +382,10 @@ private fun Favorites(vm: MainViewModel, onEdit: () -> Unit) {
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
                     .combinedClickable(
-                        onClick = { vm.setFrom(code) },
+                        onClick = { vm.chooseFrom(code) },
                         onLongClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            vm.setTo(code)
+                            vm.chooseTo(code)
                         },
                     )
                     .padding(vertical = 10.dp, horizontal = 4.dp),

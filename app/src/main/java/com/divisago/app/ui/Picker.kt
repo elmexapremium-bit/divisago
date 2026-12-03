@@ -95,7 +95,7 @@ fun CurrencyPicker(
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(title, style = Type.title.copy(fontSize = 22.sp), color = b.ink, modifier = Modifier.weight(1f))
-                IconButton(onClick = { vm.setGridPicker(!vm.gridPicker) }) {
+                IconButton(onClick = { vm.chooseGridPicker(!vm.gridPicker) }) {
                     Icon(
                         if (vm.gridPicker) Icons.AutoMirrored.Outlined.ViewList else Icons.Outlined.GridView,
                         if (vm.gridPicker) "Ver como lista" else "Ver como cuadrícula",

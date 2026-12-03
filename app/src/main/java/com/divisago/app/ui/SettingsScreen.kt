@@ -48,7 +48,7 @@ fun SettingsScreen(vm: MainViewModel) {
 
         SectionLabel("Apariencia")
         Card {
-            Choice("Tema", ThemeMode.entries, vm.theme, { it.label }, vm::setTheme)
+            Choice("Tema", ThemeMode.entries, vm.theme, { it.label }, vm::chooseTheme)
             Divider()
             Column(Modifier.padding(16.dp)) {
                 Text("Color de la tinta", color = b.text, fontWeight = FontWeight.Medium)
@@ -56,7 +56,7 @@ fun SettingsScreen(vm: MainViewModel) {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Ink.entries.forEach { ink ->
                         val c = billOf(ink, b.dark).ink
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { vm.setInk(ink) }) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { vm.chooseInk(ink) }) {
                             Box(
                                 Modifier.size(38.dp).clip(CircleShape).background(c),
                                 contentAlignment = Alignment.Center,
@@ -73,24 +73,24 @@ fun SettingsScreen(vm: MainViewModel) {
 
         SectionLabel("Números")
         Card {
-            Choice("Formato", NumberStyle.entries, vm.numberStyle, { it.label }, vm::setNumberStyle)
+            Choice("Formato", NumberStyle.entries, vm.numberStyle, { it.label }, vm::chooseNumberStyle)
             Divider()
             Choice(
                 "Decimales",
                 listOf(-1, 0, 1, 2, 3, 4, 5, 6),
                 vm.decimals,
                 { if (it < 0) "Auto" else it.toString() },
-                vm::setDecimals,
+                vm::chooseDecimals,
             )
             Divider()
-            Toggle("Reloj de 12 horas", "Muestra la hora como 5:30 p. m.", vm.clock12, vm::setClock12)
+            Toggle("Reloj de 12 horas", "Muestra la hora como 5:30 p. m.", vm.clock12, vm::chooseClock12)
         }
 
         SectionLabel("Cotizaciones")
         Card {
-            Choice("Actualizar", UpdateFreq.entries, vm.updateFreq, { it.label }, vm::setUpdateFreq)
+            Choice("Actualizar", UpdateFreq.entries, vm.updateFreq, { it.label }, vm::chooseUpdateFreq)
             Divider()
-            Toggle("Solo con Wi-Fi", "No gasta datos móviles al actualizar", vm.wifiOnly, vm::setWifiOnly)
+            Toggle("Solo con Wi-Fi", "No gasta datos móviles al actualizar", vm.wifiOnly, vm::chooseWifiOnly)
             Divider()
             Link("Divisas", "Activa, desactiva y ordena tus divisas") { vm.managing = true }
         }
@@ -102,7 +102,7 @@ fun SettingsScreen(vm: MainViewModel) {
 
         SectionLabel("DivisaGo")
         Card {
-            Toggle("Buscar actualizaciones al abrir", "Te avisa cuando hay una versión nueva", vm.autoCheckUpdates, vm::setAutoCheckUpdates)
+            Toggle("Buscar actualizaciones al abrir", "Te avisa cuando hay una versión nueva", vm.autoCheckUpdates, vm::chooseAutoCheckUpdates)
             Divider()
             Link("Buscar actualización ahora", "Versión ${BuildConfig.VERSION_NAME}") { vm.checkAppUpdate() }
             Divider()
