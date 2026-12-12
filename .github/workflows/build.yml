@@ -53,11 +53,6 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           cp app/build/outputs/apk/release/app-release.apk "DivisaGo-$VERSION.apk"
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: DivisaGo-${{ env.VERSION }}
-          path: DivisaGo-${{ env.VERSION }}.apk
-
       - name: Publicar versión
         if: env.SIGNED == '1'
         env:
