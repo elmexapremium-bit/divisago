@@ -46,6 +46,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
@@ -178,7 +181,21 @@ private fun Banknote(
                 onPick = onPickFrom,
                 onAmount = onAmount,
             )
-            Spacer(Modifier.height(30.dp))
+            // línea perforada con el sello de intercambio, como el troquel de un billete
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.weight(1f).height(1.dp).drawBehind {
+                        drawLine(
+                            b.ink.copy(alpha = 0.35f), Offset(0f, 0f), Offset(size.width, 0f),
+                            strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)),
+                        )
+                    },
+                )
+                Spacer(Modifier.width(10.dp))
+                Seal(onClick = { vm.swap() }, size = 44.dp) {
+                    Icon(Icons.Outlined.SwapVert, "Intercambiar divisas", tint = if (b.dark) b.paper else b.card)
+                }
+            }
             MoneyRow(
                 code = vm.to,
                 text = converted?.let { f.money(it) } ?: "—",
@@ -214,14 +231,6 @@ private fun Banknote(
                     )
                 }
             }
-        }
-        // sello para intercambiar, a la izquierda entre las dos filas
-        Seal(
-            onClick = { vm.swap() },
-            size = 44.dp,
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 66.dp, end = 18.dp),
-        ) {
-            Icon(Icons.Outlined.SwapVert, "Intercambiar divisas", tint = b.onInk.takeIf { !b.dark } ?: b.paper)
         }
     }
 }
@@ -271,7 +280,6 @@ private fun MoneyRow(
                 color = b.text,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(end = 54.dp),
             )
         }
         if (sub != null) {

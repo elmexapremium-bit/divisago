@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -114,7 +115,8 @@ private fun BottomBar(vm: MainViewModel) {
             .navigationBarsPadding()
             .padding(horizontal = 16.dp, vertical = 8.dp)
             .clip(RoundedCornerShape(22.dp))
-            .background(b.ink)
+            .background(if (b.dark) b.card else b.ink)
+            .border(1.dp, if (b.dark) b.line else b.ink, RoundedCornerShape(22.dp))
             .padding(6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -136,7 +138,7 @@ private fun TabButton(icon: ImageVector, label: String, selected: Boolean, onCli
             .padding(horizontal = if (selected) 14.dp else 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val fg = if (selected) (if (b.dark) b.paper else b.card) else b.onInk.copy(alpha = 0.75f)
+        val fg = if (selected) (if (b.dark) b.paper else b.card) else if (b.dark) b.textSoft else b.onInk.copy(alpha = 0.75f)
         Icon(icon, label, tint = fg, modifier = Modifier.size(20.dp))
         if (selected) {
             Spacer(Modifier.size(6.dp))
