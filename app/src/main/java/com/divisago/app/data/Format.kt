@@ -108,6 +108,11 @@ class Formatter(private val style: NumberStyle, private val decimals: Int, priva
         return if (withTime) "$d · ${time(ms)}" else d
     }
 
+    /** "2026-12-02" → "2 DIC" (o tal cual si no se entiende). */
+    fun isoDay(iso: String): String = try {
+        DateTimeFormatter.ofPattern("d MMM", Locale("es", "ES")).format(LocalDate.parse(iso)).replace(".", "")
+    } catch (_: Exception) { iso }
+
     /** Para el valor de la calculadora: número "crudo" con '.' y sin agrupar. */
     fun raw(v: Double): String {
         val bd = BigDecimal.valueOf(v).setScale(10, RoundingMode.HALF_UP).stripTrailingZeros()

@@ -60,7 +60,7 @@ fun normalize(s: String): String =
 fun matches(info: CurrencyInfo, q: String): Boolean {
     if (q.isBlank()) return true
     val n = normalize(q.trim())
-    return normalize(info.code).contains(n) || normalize(info.name).contains(n)
+    return normalize(info.code).contains(n) || normalize(info.name).contains(n) || normalize(info.country).contains(n)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -117,7 +117,7 @@ fun CurrencyPicker(
                 Icon(Icons.Outlined.Search, null, tint = b.textSoft, modifier = Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text("Buscar divisa o país", color = b.textSoft, fontSize = 15.sp)
+                    if (query.isEmpty()) Text("Buscar divisa o país (p. ej. Japón)", color = b.textSoft, fontSize = 15.sp)
                     BasicTextField(
                         value = query,
                         onValueChange = { query = it },

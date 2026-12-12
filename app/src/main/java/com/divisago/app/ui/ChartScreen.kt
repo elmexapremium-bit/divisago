@@ -3,7 +3,7 @@ package com.divisago.app.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -137,7 +137,7 @@ fun ChartScreen(vm: MainViewModel) {
                     val max = pts.maxOf { it.v }
                     Text("máx ${f.rate(max)}", style = Type.serial, color = b.textSoft, modifier = Modifier.align(Alignment.TopStart).padding(10.dp))
                     Text("mín ${f.rate(min)}", style = Type.serial, color = b.textSoft, modifier = Modifier.align(Alignment.BottomStart).padding(10.dp))
-                    Text(f.date(pts.first().t, false), style = Type.serial, color = b.textSoft, modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp))
+                    Text("desde " + f.date(pts.first().t, s?.intraday == true), style = Type.serial, color = b.textSoft, modifier = Modifier.align(Alignment.BottomEnd).padding(10.dp))
                     if (vm.chartLoading) {
                         CircularProgressIndicator(Modifier.align(Alignment.TopEnd).padding(10.dp).size(16.dp), color = b.ink, strokeWidth = 2.dp)
                     }
@@ -205,9 +205,12 @@ private fun LineChart(
     Canvas(
         modifier
             .pointerInput(values) {
-                detectDragGestures(
+                detectHorizontalDragGestures(
                     onDragStart = { o -> onSelect(indexAt(o.x, size.width.toFloat())) },
-                    onDrag = { change, _ -> onSelect(indexAt(change.position.x, size.width.toFloat())) },
+                    onHorizontalDrag = { change, _ ->
+                        change.consume()
+                        onSelect(indexAt(change.position.x, size.width.toFloat()))
+                    },
                 )
             }
             .pointerInput(values) {

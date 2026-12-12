@@ -1,5 +1,6 @@
 package com.divisago.app.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -63,10 +64,11 @@ private enum class PickTarget { FROM, TO, FAVORITES }
 @Composable
 fun ConverterScreen(vm: MainViewModel) {
     val b = LocalBill.current
-    var keypad by remember { mutableStateOf(false) }
-    var pick by remember { mutableStateOf<PickTarget?>(null) }
+    var keypad by remember { mutableStateOf(vm.shot == "KEYPAD") }
+    var pick by remember { mutableStateOf(if (vm.shot == "PICKER") PickTarget.FROM else null) }
     val f = vm.fmt
     val rates = vm.rates
+    BackHandler(enabled = keypad) { vm.key("="); keypad = false }
 
     Column(Modifier.fillMaxSize()) {
         // ---------- cabecera ----------
@@ -197,7 +199,7 @@ private fun Banknote(
                 val badge = when {
                     vm.live != null -> "EN DIRECTO ${f.time(vm.liveAt)}"
                     weekend -> "FIN DE SEMANA"
-                    vm.rates != null -> "TASA DEL ${vm.rates!!.date}"
+                    vm.rates != null -> "TASA DEL ${f.isoDay(vm.rates!!.date)}"
                     else -> null
                 }
                 badge?.let {

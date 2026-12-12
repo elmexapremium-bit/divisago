@@ -84,6 +84,7 @@ object AppUpdater {
             val dir = File(context.cacheDir, "updates").apply { mkdirs() }
             val file = File(dir, "DivisaGo.apk")
             val conn = open(release.apkUrl)
+            if (conn.responseCode != 200) throw IllegalStateException("HTTP ${conn.responseCode}")
             val total = conn.contentLengthLong.takeIf { it > 0 } ?: release.sizeBytes
             conn.inputStream.use { input ->
                 file.outputStream().use { out ->

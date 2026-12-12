@@ -18,6 +18,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Solo para las capturas automáticas de CI: abre una pantalla concreta.
+        if (savedInstanceState == null) intent?.getStringExtra("shot")?.let { vm.openShot(it) }
         setContent {
             val systemDark = isSystemInDarkTheme()
             val dark = when (vm.theme) {

@@ -9,6 +9,7 @@ data class CurrencyInfo(
     val name: String,      // en español
     val flag: String,      // emoji
     val kind: Kind,
+    val country: String = "",   // país en español, para buscar ("Japón" → JPY)
 )
 
 /** Catálogo de divisas: banderas, nombres en español y tipo. */
@@ -50,11 +51,15 @@ object Currencies {
 
     /** Nombres en inglés que llegan de la API, por si Java no conoce la divisa. */
     var apiNames: Map<String, String> = emptyMap()
+        set(v) { field = v; cache.clear() }
+
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, CurrencyInfo>()
 
     fun isKnown(code: String) = code in countryOf || code in metals || code in cryptos
 
-    fun info(code: String): CurrencyInfo {
-        val c = code.uppercase()
+    fun info(code: String): CurrencyInfo = cache.getOrPut(code.uppercase()) { build(code.uppercase()) }
+
+    private fun build(c: String): CurrencyInfo {
         metals[c]?.let { return CurrencyInfo(c, it, "🪙", Kind.METAL) }
         cryptos[c]?.let { return CurrencyInfo(c, it, "₿", Kind.CRYPTO) }
         val country = countryOf[c]
@@ -63,7 +68,16 @@ object Currencies {
             country.length == 2 && country[0].isLetter() -> flagEmoji(country)
             else -> country
         }
-        return CurrencyInfo(c, spanishName(c), flag, Kind.FIAT)
+        val countryName = when {
+            c == "EUR" -> "Unión Europea Eurozona España Francia Alemania Italia Portugal"
+            country != null && country.length == 2 && country[0].isLetter() ->
+                Locale("", country).getDisplayCountry(es)
+            c == "XAF" -> "África Central Camerún Gabón Chad Congo"
+            c == "XOF" -> "África Occidental Senegal Costa de Marfil Mali"
+            c == "XCD" -> "Caribe Oriental Antigua Granada Dominica"
+            else -> ""
+        }
+        return CurrencyInfo(c, spanishName(c), flag, Kind.FIAT, countryName)
     }
 
     private fun spanishName(code: String): String {

@@ -27,7 +27,8 @@ object NewsRepo {
         }
         val url = "https://news.google.com/rss/search?q=" + URLEncoder.encode(query, "UTF-8") +
             "&hl=es&gl=ES&ceid=ES:es"
-        parse(Net.get(url)).sortedByDescending { it.published }
+        parse(Net.get(url)).distinctBy { it.link }.distinctBy { it.title.lowercase() }
+            .sortedByDescending { it.published }
     }
 
     private fun parse(xml: String): List<Article> {

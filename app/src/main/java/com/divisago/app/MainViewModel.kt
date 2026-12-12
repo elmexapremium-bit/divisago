@@ -2,6 +2,7 @@ package com.divisago.app
 
 import android.app.Application
 import android.content.Intent
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +46,20 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var managing by mutableStateOf(false)
     var message by mutableStateOf<String?>(null)
 
+    /** Pantalla pedida por las capturas de CI ("KEYPAD", "PICKER"…); se consume al abrirla. */
+    var shot by mutableStateOf<String?>(null)
+
+    fun openShot(s: String) {
+        shot = s
+        managing = s == "MANAGE"
+        tab = when (s) {
+            "CHART" -> Tab.CHART
+            "NEWS" -> Tab.NEWS
+            "SETTINGS", "MANAGE" -> Tab.SETTINGS
+            else -> Tab.CONVERT
+        }
+    }
+
     // ---------- ajustes ----------
     var theme by mutableStateOf(prefs.theme); private set
     var ink by mutableStateOf(prefs.ink); private set
@@ -56,7 +71,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var gridPicker by mutableStateOf(prefs.gridPicker); private set
     var autoCheckUpdates by mutableStateOf(prefs.autoCheckUpdates); private set
 
-    val fmt: Formatter get() = Formatter(numberStyle, decimals, clock12)
+    private var fmtCache: Triple<NumberStyle, Int, Boolean>? = null
+    private var fmtValue: Formatter? = null
+    val fmt: Formatter
+        get() {
+            val k = Triple(numberStyle, decimals, clock12)
+            if (k != fmtCache || fmtValue == null) { fmtCache = k; fmtValue = Formatter(numberStyle, decimals, clock12) }
+            return fmtValue!!
+        }
 
     // ---------- divisas ----------
     var rates by mutableStateOf<Rates?>(null); private set
@@ -96,11 +118,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Importe evaluado (lo que hay en la calculadora). */
+    private val evaluated by derivedStateOf { Calc.eval(expr) }
     val amount: Double
-        get() = (Calc.eval(expr) as? Calc.Result.Ok)?.value ?: 0.0
+        get() = (evaluated as? Calc.Result.Ok)?.value ?: 0.0
 
     val calcError: String?
-        get() = (Calc.eval(expr) as? Calc.Result.Err)?.message
+        get() = (evaluated as? Calc.Result.Err)?.message
 
     /** Divisas disponibles (con cotización), en el orden de la lista activa y luego el resto A-Z. */
     fun available(): List<String> {
